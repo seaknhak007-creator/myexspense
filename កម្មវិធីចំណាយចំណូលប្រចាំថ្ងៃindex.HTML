@@ -1,0 +1,404 @@
+<!DOCTYPE html>
+<html lang="km">
+<head>
+    <meta charset="UTF-8">
+    <title>កម្មវិធីតាមដានចំណូលចំណាយ</title>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Bayon&family=Moul&family=Open+Sans:wght@400;600&display=swap');
+        
+        body {
+            font-family: 'Open Sans', 'Khmer OS Battambang', sans-serif;
+            background: linear-gradient(135deg, #f5f7fa 0%, #c3cfe2 100%);
+            min-height: 100vh;
+            margin: 0;
+            padding: 20px;
+        }
+        .container {
+            max-width: 720px;
+            margin: 20px auto;
+            background: #ffffff;
+            padding: 30px;
+            border-radius: 20px;
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1);
+        }
+        h2 {
+            font-family: 'Moul', cursive;
+            color: #2c3e50;
+            text-align: center;
+            margin-bottom: 25px;
+        }
+        h3 {
+            font-family: 'Bayon', cursive;
+            color: #34495e;
+            border-bottom: 2px solid #eee;
+            padding-bottom: 10px;
+            margin-top: 25px;
+        }
+        .form-group {
+            margin-bottom: 15px;
+        }
+        .row-2 {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 12px;
+        }
+        label {
+            display: block;
+            margin-bottom: 8px;
+            font-weight: 600;
+            color: #555;
+        }
+        input, select {
+            width: 100%;
+            padding: 12px;
+            border: 2px solid #e0e0e0;
+            border-radius: 10px;
+            box-sizing: border-box;
+            font-size: 16px;
+            transition: border-color 0.3s;
+            background-color: #fff;
+        }
+        input:focus, select:focus {
+            border-color: #3498db;
+            outline: none;
+        }
+        button.action-btn {
+            width: 100%;
+            padding: 14px;
+            background: linear-gradient(90deg, #2ecc71, #27ae60);
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 18px;
+            font-weight: 600;
+            cursor: pointer;
+            box-shadow: 0 4px 15px rgba(46, 204, 113, 0.3);
+            transition: transform 0.2s, box-shadow 0.2s;
+            margin-top: 10px;
+        }
+        button.action-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 6px 20px rgba(46, 204, 113, 0.4);
+        }
+        .report-box {
+            background: #f8fafc;
+            border: 2px solid #e2e8f0;
+            border-radius: 16px;
+            padding: 20px;
+            margin-top: 30px;
+        }
+        .report-box h3 {
+            margin-top: 0;
+            border-bottom: 2px solid #cbd5e1;
+        }
+        .filter-row {
+            display: grid;
+            grid-template-columns: 2fr 1fr;
+            gap: 10px;
+            align-items: end;
+            margin-bottom: 15px;
+        }
+        .control-btns {
+            display: flex;
+            gap: 10px;
+            margin-top: 15px;
+        }
+        .secondary-btn {
+            flex: 1;
+            padding: 12px;
+            background: #34495e;
+            color: white;
+            border: none;
+            border-radius: 10px;
+            font-size: 15px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .secondary-btn:hover { background: #2c3e50; }
+        .print-btn { background: #e67e22 !important; }
+        .print-btn:hover { background: #d35400 !important; }
+
+        .summary-grid {
+            display: grid;
+            grid-template-columns: 1fr 1fr 1fr;
+            gap: 12px;
+            margin-top: 15px;
+        }
+        .summary-card {
+            padding: 15px 10px;
+            border-radius: 14px;
+            text-align: center;
+            color: white;
+        }
+        .income-box { background: linear-gradient(135deg, #27ae60, #2ecc71); }
+        .expense-box { background: linear-gradient(135deg, #c0392b, #e74c3c); }
+        .balance-box { background: linear-gradient(135deg, #2980b9, #3498db); }
+        .summary-card div { font-size: 14px; opacity: 0.95; margin-bottom: 6px; font-weight: 600; }
+        .summary-card p { font-size: 18px; font-weight: bold; margin: 4px 0; }
+        
+        #transactionSection {
+            display: none;
+            margin-top: 20px;
+        }
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            background: white;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 4px 6px rgba(0,0,0,0.05);
+        }
+        th, td {
+            padding: 12px 15px;
+            text-align: left;
+            border-bottom: 1px solid #eee;
+        }
+        th {
+            background-color: #f1f5f9;
+            color: #333;
+            font-weight: 600;
+        }
+        .delete-btn {
+            background-color: #ff7675;
+            color: white;
+            border: none;
+            padding: 6px 12px;
+            border-radius: 6px;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .delete-btn:hover { background-color: #d63031; }
+        .empty-row { text-align: center; color: #999; padding: 20px; }
+
+        @media print {
+            body { background: none; padding: 0; }
+            .container { box-shadow: none; width: 100%; max-width: none; margin: 0; padding: 10px; }
+            .form-group, .action-btn, .control-btns, .delete-btn { display: none !important; }
+            #transactionSection { display: block !important; }
+            table { box-shadow: none; border: 1px solid #ccc; }
+        }
+    </style>
+</head>
+<body>
+
+<div class="container">
+    <h2>កម្មវិធីតាមដានចំណូលចំណាយប្រចាំថ្ងៃ</h2>
+    
+    <div class="form-group">
+        <label>កាលបរិច្ឆេទ៖</label>
+        <input type="date" id="date">
+    </div>
+    <div class="form-group">
+        <label>ប្រភេទ៖</label>
+        <select id="type">
+            <option value="income">ចំណូល</option>
+            <option value="expense">ចំណាយ</option>
+        </select>
+    </div>
+    <div class="form-group">
+        <label>ការរៀបរាប់៖</label>
+        <input type="text" id="description" placeholder="ឧទាហរណ៍ ថ្លៃម្ហូប, ប្រាក់ខែ">
+    </div>
+    <div class="form-group">
+        <div class="row-2">
+            <div>
+                <label>ចំនួនទឹកប្រាក់៖</label>
+                <input type="number" id="amount" step="any" placeholder="ឧទាហរណ៍ 50 ឬ 20000">
+            </div>
+            <div>
+                <label>រូបិយប័ណ្ណ៖</label>
+                <select id="currency">
+                    <option value="USD">ដុល្លារ ($)</option>
+                    <option value="KHR">រៀល (៛)</option>
+                </select>
+            </div>
+        </div>
+    </div>
+    <button class="action-btn" onclick="addTransaction()">រក្សាទុកប្រតិបត្តិការ</button>
+
+    <div class="report-box">
+        <h3>របាយការណ៍ប្រចាំខែ (<span id="reportTitle">ខែបច្ចុប្បន្ន</span>)</h3>
+        <div class="filter-row">
+            <div>
+                <label>ជ្រើសរើសខែឆ្នាំ៖</label>
+                <input type="month" id="filterMonth" onchange="renderTransactions()">
+            </div>
+            <div>
+                <button class="secondary-btn" onclick="showAllMonths()">បង្ហាញទាំងអស់</button>
+            </div>
+        </div>
+
+        <div class="summary-grid">
+            <div class="summary-card income-box">
+                <div>ចំណូល</div>
+                <p>$<span id="totalIncomeUSD">0.00</span></p>
+                <p><span id="totalIncomeKHR">0</span> ៛</p>
+            </div>
+            <div class="summary-card expense-box">
+                <div>ចំណាយ</div>
+                <p>$<span id="totalExpenseUSD">0.00</span></p>
+                <p><span id="totalExpenseKHR">0</span> ៛</p>
+            </div>
+            <div class="summary-card balance-box">
+                <div>នៅសល់</div>
+                <p>$<span id="balanceUSD">0.00</span></p>
+                <p><span id="balanceKHR">0</span> ៛</p>
+            </div>
+        </div>
+
+        <div class="control-btns">
+            <button class="secondary-btn" id="toggleTableBtn" onclick="toggleTransactionTable()">បង្ហាញប្រវត្តិប្រតិបត្តិការ</button>
+            <button class="secondary-btn print-btn" onclick="window.print()">Print / Save ជា PDF</button>
+        </div>
+    </div>
+
+    <div id="transactionSection">
+        <h3>ប្រវត្តិប្រតិបត្តិការ</h3>
+        <table>
+            <thead>
+                <tr>
+                    <th>កាលបរិច្ឆេទ</th>
+                    <th>ប្រភេទ</th>
+                    <th>ការរៀបរាប់</th>
+                    <th>ចំនួនទឹកប្រាក់</th>
+                    <th>សកម្មភាព</th>
+                </tr>
+            </thead>
+            <tbody id="transactionList">
+                <tr class="empty-row"><td colspan="5">មិនទាន់មានទិន្នន័យ</td></tr>
+            </tbody>
+        </table>
+    </div>
+</div>
+
+<script>
+    const STORAGE_KEY = 'khmer_tracker_data_v5';
+    let transactions = JSON.parse(localStorage.getItem(STORAGE_KEY)) || [];
+
+    const todayStr = new Date().toISOString().substring(0, 10);
+    document.getElementById('date').value = todayStr;
+    document.getElementById('filterMonth').value = todayStr.substring(0, 7);
+
+    function saveData() {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(transactions));
+    }
+
+    function formatAmount(amount, currency, type) {
+        const sign = type === 'income' ? '+' : '-';
+        if (currency === 'KHR') {
+            return `${sign}${Number(amount).toLocaleString('en-US')} ៛`;
+        }
+        return `${sign}$${Number(amount).toFixed(2)}`;
+    }
+
+    function showAllMonths() {
+        document.getElementById('filterMonth').value = '';
+        renderTransactions();
+    }
+
+    function toggleTransactionTable() {
+        const section = document.getElementById('transactionSection');
+        const btn = document.getElementById('toggleTableBtn');
+        if (section.style.display === 'none' || section.style.display === '') {
+            section.style.display = 'block';
+            btn.innerText = 'លាក់ប្រវត្តិប្រតិបត្តិការ';
+        } else {
+            section.style.display = 'none';
+            btn.innerText = 'បង្ហាញប្រវត្តិប្រតិបត្តិការ';
+        }
+    }
+
+    function renderTransactions() {
+        const list = document.getElementById('transactionList');
+        const selectedMonth = document.getElementById('filterMonth').value;
+        const reportTitle = document.getElementById('reportTitle');
+        list.innerHTML = '';
+
+        reportTitle.innerText = selectedMonth ? selectedMonth : 'គ្រប់ខែទាំងអស់';
+
+        let incomeUSD = 0;
+        let incomeKHR = 0;
+        let expenseUSD = 0;
+        let expenseKHR = 0;
+
+        const mapped = transactions.map((t, idx) => ({ ...t, originalIndex: idx }));
+        const filtered = selectedMonth
+            ? mapped.filter(t => t.date && t.date.startsWith(selectedMonth))
+            : mapped;
+
+        filtered.sort((a, b) => b.date.localeCompare(a.date));
+
+        if (filtered.length === 0) {
+            list.innerHTML = '<tr class="empty-row"><td colspan="5">មិនទាន់មានទិន្នន័យសម្រាប់ខែនេះទេ។</td></tr>';
+        } else {
+            filtered.forEach(t => {
+                const curr = t.currency || 'USD';
+                const amt = Number(t.amount) || 0;
+
+                if (t.type === 'income') {
+                    if (curr === 'KHR') incomeKHR += amt;
+                    else incomeUSD += amt;
+                } else {
+                    if (curr === 'KHR') expenseKHR += amt;
+                    else expenseUSD += amt;
+                }
+
+                const row = document.createElement('tr');
+                row.innerHTML = `
+                    <td>${t.date}</td>
+                    <td>${t.type === 'income' ? 'ចំណូល' : 'ចំណាយ'}</td>
+                    <td>${t.description}</td>
+                    <td style="color: ${t.type === 'income' ? '#27ae60' : '#c0392b'}; font-weight: bold;">
+                        ${formatAmount(amt, curr, t.type)}
+                    </td>
+                    <td><button class="delete-btn" onclick="deleteTransaction(${t.originalIndex})">លុប</button></td>
+                `;
+                list.appendChild(row);
+            });
+        }
+
+        const balUSD = incomeUSD - expenseUSD;
+        const balKHR = incomeKHR - expenseKHR;
+
+        document.getElementById('totalIncomeUSD').innerText = incomeUSD.toFixed(2);
+        document.getElementById('totalIncomeKHR').innerText = incomeKHR.toLocaleString('en-US');
+        document.getElementById('totalExpenseUSD').innerText = expenseUSD.toFixed(2);
+        document.getElementById('totalExpenseKHR').innerText = expenseKHR.toLocaleString('en-US');
+        document.getElementById('balanceUSD').innerText = balUSD.toFixed(2);
+        document.getElementById('balanceKHR').innerText = balKHR.toLocaleString('en-US');
+    }
+
+    function addTransaction() {
+        const date = document.getElementById('date').value;
+        const type = document.getElementById('type').value;
+        const description = document.getElementById('description').value.trim();
+        const amount = parseFloat(document.getElementById('amount').value);
+        const currency = document.getElementById('currency').value;
+
+        if (!date || !description || isNaN(amount) || amount <= 0) {
+            alert('សូមបញ្ចូលព័ត៌មានឱ្យបានត្រឹមត្រូវ');
+            return;
+        }
+
+        transactions.push({ date, type, description, amount, currency });
+        saveData();
+
+        document.getElementById('filterMonth').value = date.substring(0, 7);
+        renderTransactions();
+
+        document.getElementById('amount').value = '';
+        document.getElementById('description').value = '';
+    }
+
+    function deleteTransaction(originalIndex) {
+        transactions.splice(originalIndex, 1);
+        saveData();
+        renderTransactions();
+    }
+
+    renderTransactions();
+</script>
+
+</body>
+</html>
